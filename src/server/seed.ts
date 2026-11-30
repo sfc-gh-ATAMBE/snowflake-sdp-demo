@@ -155,9 +155,9 @@ CREATE TABLE fact_other (version TEXT, month TEXT, line TEXT, amount REAL, PRIMA
 CREATE TABLE opex_method (version TEXT, cc TEXT, cat TEXT, method TEXT, param REAL, PRIMARY KEY (version, cc, cat));
 CREATE TABLE je (je_id TEXT PRIMARY KEY, month TEXT, cc TEXT, cat TEXT, vendor TEXT, memo TEXT, amount REAL, source TEXT);
 CREATE TABLE employee (emp_id TEXT PRIMARY KEY, cc TEXT, entity TEXT, level TEXT, job_code TEXT, hire_month TEXT, term_month TEXT, base REAL);
-CREATE TABLE tbh (req_id TEXT PRIMARY KEY, cc TEXT, entity TEXT, level TEXT, job_code TEXT, start_month TEXT, orig_start TEXT, base REAL, source TEXT, status TEXT);
+CREATE TABLE tbh (req_id TEXT PRIMARY KEY, cc TEXT, entity TEXT, level TEXT, job_code TEXT, start_month TEXT, start_day INT, orig_start TEXT, base REAL, source TEXT, status TEXT);
 CREATE TABLE hc_assumption (dept TEXT, key TEXT, value REAL, proposed REAL, rationale TEXT, status TEXT, PRIMARY KEY (dept, key));
-CREATE TABLE hc_baseline (cc TEXT, month TEXT, cost REAL, PRIMARY KEY (cc, month));
+CREATE TABLE hc_calib (cc TEXT, month TEXT, factor REAL, shares TEXT, PRIMARY KEY (cc, month));
 CREATE TABLE commentary (id INTEGER PRIMARY KEY AUTOINCREMENT, cmp TEXT, period TEXT, mode TEXT, node TEXT, draft TEXT, final TEXT, status TEXT, feedback TEXT, created_at TEXT, updated_at TEXT);
 CREATE TABLE submission (version TEXT, dept TEXT, status TEXT, updated_at TEXT, note TEXT, PRIMARY KEY (version, dept));
 CREATE TABLE audit (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, module TEXT, action TEXT, detail TEXT);
@@ -411,18 +411,18 @@ function seedHeadcount(db: DatabaseSync) {
   for (const e of emps) ins.run(e.id, e.cc, e.entity, e.level, e.job, e.hire, e.term, e.base);
 
   // Open reqs (TBH) for Aug-Jan; Field Sales reqs that slipped from Jun/Jul.
-  const insT = db.prepare("INSERT INTO tbh VALUES (?,?,?,?,?,?,?,?,?,?)");
+  const insT = db.prepare("INSERT INTO tbh VALUES (?,?,?,?,?,?,?,?,?,?,?)");
   let r = 50000;
   const fcMonths = ["2026-08", "2026-09", "2026-10", "2026-11", "2026-12", "2027-01"];
   for (let i = 0; i < 470; i++) {
     const cc = pickCc(); const level = pickLevel(); const entity = cc.entity;
     const start = fcMonths[Math.min(5, Math.floor(R() * R() * 7))];
-    insT.run(`R${r++}`, cc.id, entity, level, `${FAMILY[cc.dept]}-${level}`, start, start, Math.round(LEVEL_BASE[level] * LOC[entity] / 100) * 100, "plan", "approved");
+    insT.run(`R${r++}`, cc.id, entity, level, `${FAMILY[cc.dept]}-${level}`, start, 1, start, Math.round(LEVEL_BASE[level] * LOC[entity] / 100) * 100, "plan", "approved");
   }
   for (const [cc, k] of [["2100", 18], ["2110", 5]] as [string, number][]) for (let i = 0; i < k; i++) {
     const c = COST_CENTERS.find(x => x.id === cc)!; const level = R() < 0.6 ? "IC4" : "IC5";
     const orig = R() < 0.5 ? "2026-06" : "2026-07"; const start = R() < 0.6 ? "2026-08" : "2026-09";
-    insT.run(`R${r++}`, cc, c.entity, level, `AE-${level}`, start, orig, Math.round(LEVEL_BASE[level] * LOC[c.entity] / 100) * 100, "plan", "approved");
+    insT.run(`R${r++}`, cc, c.entity, level, `AE-${level}`, start, 1, orig, Math.round(LEVEL_BASE[level] * LOC[c.entity] / 100) * 100, "plan", "approved");
   }
 
   // System-proposed assumptions, derived from roster history.
