@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   ...(basePath ? { basePath, assetPrefix: basePath } : {}),
   ...(isPages ? { images: { unoptimized: true } } : {}),
   serverExternalPackages: ["snowflake-sdk"],
+  outputFileTracingIncludes: { "/api/**": ["./data/SOURCES.md"] },
   typescript: { ignoreBuildErrors: false },
   eslint: { ignoreDuringBuilds: true },
   experimental: {

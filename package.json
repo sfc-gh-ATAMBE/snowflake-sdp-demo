@@ -1,12 +1,13 @@
 {
-  "name": "snowplan-decision-platform",
+  "name": "sdp-snowflake-finance",
   "version": "5.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev --port 8000",
     "build": "next build",
     "start": "next start -p 8000",
-    "lint": "next lint"
+    "seed": "node --experimental-strip-types --no-warnings scripts/seed-and-check.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "next": "^15.3.0",
