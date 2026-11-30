@@ -317,6 +317,15 @@ export function seed(db: DatabaseSync) {
   put("WF", "2026-08", "2410", "EVT", get("WF", "2026-08", "2410", "EVT") + 7.2e6); // Summit true-up lands in Aug
   for (const m of fyM27.filter(m => m > "2026-07")) put("WF", m, "4220", "HST", get("WF", m, "4220", "HST") * 1.35);
 
+  // Hosting in the region cost centers is planned as % of product revenue (driver method).
+  const driverParam: Record<string, number> = {};
+  const wfFc = fyM27.filter(m => m > "2026-07");
+  for (const cc of ["1100", "1110", "1120"]) {
+    const p = wfFc.reduce((s, m) => s + get("WF", m, cc, "HST"), 0) / wfFc.reduce((s, m) => s + revByVer.WF[m] * 1e6, 0);
+    driverParam[cc] = p;
+    for (const m of wfFc) put("WF", m, cc, "HST", revByVer.WF[m] * 1e6 * p);
+  }
+
   for (const [ver, map] of Object.entries(opex)) for (const [k, v] of map) { const [m, cc, cat] = k.split("|"); insOpex.run(ver, m, cc, cat, Math.round(v)); }
   for (const r of revRows) insRev.run(r[0], r[1], r[2], r[3], r[4], r[5], r[6], Math.round(r[7]));
 
@@ -336,7 +345,8 @@ export function seed(db: DatabaseSync) {
   for (const k of new Set([...opex.WF.keys()].map(k => k.split("|").slice(1).join("|")))) {
     const [cc, cat] = k.split("|");
     const cdef = CATEGORIES.find(c => c.id === cat)!;
-    insMethod.run("WF", cc, cat, cat === "HST" && cc.startsWith("11") ? "driver" : cdef.kind === "HC" ? "headcount" : "manual", cat === "HST" && cc.startsWith("11") ? 0.0 : null);
+    const isDriver = cat === "HST" && cc in driverParam;
+    insMethod.run("WF", cc, cat, isDriver ? "driver" : cdef.kind === "HC" ? "headcount" : "manual", isDriver ? driverParam[cc] : null);
   }
 
   // Journal entries for May-Jul actuals.

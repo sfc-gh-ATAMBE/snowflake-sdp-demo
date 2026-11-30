@@ -210,3 +210,12 @@ export function hcCommand(text: string, scope: Scope, apply: boolean) {
   }
   return { ok: false, interpretation: 'Try "add IC4 in 4110 starting Nov 15", "add 3 IC3 in 2200 from Oct", "delay Field Sales reqs by 1 month" or "cancel R50012".' };
 }
+
+// Loaded cost of open reqs over the forecast months (for scenario hiring-pace levers).
+export function openReqCost(): number {
+  const { calib } = modelCost([]);
+  const factors = [...calib.values()].map(c => c.factor).filter(f => f > 0);
+  const load = factors.reduce((a, b) => a + b, 0) / (factors.length || 1);
+  const reqs = all<Req>("SELECT * FROM tbh WHERE status != 'cancelled'");
+  return reqs.reduce((s, r) => s + FC.filter(m => m >= r.start_month).length * r.base / 12 * load, 0);
+}
