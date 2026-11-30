@@ -1,0 +1,2 @@
+-- GENERATED in Phase 5C — do not commit customer data to the template.
+-- npx tsx db/export-seed-config.ts > db/seed-config.json && node db/seed-generator.js > db/50_seed_data.sql

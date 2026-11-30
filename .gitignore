@@ -1,0 +1,9 @@
+node_modules/
+.next/
+*.tsbuildinfo
+.env*
+data/*.db
+data/*.db-*
+.DS_Store
+snowflake.log
+out/

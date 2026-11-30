@@ -1,0 +1,9 @@
+-- ═══════════════════════════════════════════════════════════════════════
+-- SDP v5 — Module Formula Packs (GENERATED — do not hand-edit in the template)
+-- Phase 5C:
+--   npx tsx db/export-seed-config.ts > db/seed-config.json
+--   node db/12b-generator.js > db/12b_seed_module_formulas.sql
+-- CORE packs (revenue PxQ, COGS, OpEx, headcount, capex) come from the active IndustryConfig.
+-- INDUSTRY packs: append from industry-templates/<tier>/<industry>/calc-pack.md
+--   (airlines SQL reference: industry-templates/tier-a-full/airlines/12b-industry-packs.sql)
+-- ═══════════════════════════════════════════════════════════════════════
