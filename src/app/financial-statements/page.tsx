@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { PageHeader, Card, Loading, ErrorNote, Select, th, thL, td, tdL, Note, toneColor, varTone, Badge } from "@/components/ui";
-import { useApi, fmtNum, fmtPct } from "@/lib/client";
+import { useApi, useVersions, fmtNum, fmtPct } from "@/lib/client";
 import { VERSIONS } from "@/lib/dims";
 
 type Line = { id: string; label: string; bold?: boolean; cost?: boolean };
@@ -13,7 +13,8 @@ export default function FinancialStatementsPage() {
   const [fy, setFy] = useState("27");
   const [version, setVersion] = useState("WF");
   const [compare, setCompare] = useState("PLAN_FY27");
-  const opts = VERSIONS_FOR[Number(fy)];
+  const existing = useVersions();
+  const opts = VERSIONS_FOR[Number(fy)].concat(fy === "27" && existing?.some(x => x.id === "FC_AUG26") ? ["FC_AUG26"] : []);
   const v = opts.includes(version) ? version : opts[0];
   const cmpOpts = opts;
   const c = cmpOpts.includes(compare) ? compare : cmpOpts[cmpOpts.length - 1];

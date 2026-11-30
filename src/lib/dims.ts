@@ -122,6 +122,7 @@ export const VERSIONS: { id: string; label: string; kind: VersionKind; fy: numbe
   { id: "FC_MAY26", label: "May Forecast (locked)", kind: "forecast", fy: 27, lastActual: "2026-04" },
   { id: "FC_JUN26", label: "Jun Forecast (locked)", kind: "forecast", fy: 27, lastActual: "2026-05" },
   { id: "FC_JUL26", label: "Jul Forecast (locked)", kind: "forecast", fy: 27, lastActual: "2026-06" },
+  { id: "FC_AUG26", label: "Aug Forecast (locked)", kind: "forecast", fy: 27, lastActual: "2026-07" }, // created by Workflow lock
   { id: "WF", label: "Working Forecast (Aug cycle)", kind: "working", fy: 27, lastActual: "2026-07" },
 ];
 
@@ -154,7 +155,7 @@ export function addMonths(month: string, n: number): string {
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export function monthLabel(month: string): string {
   const [y, m] = month.split("-").map(Number);
-  return `${MON[m - 1]} ${String(y).slice(2)}`;
+  return `${MON[m - 1]} '${String(y).slice(2)}`;
 }
 export function monthsBetween(a: string, b: string): string[] {
   const out: string[] = [];

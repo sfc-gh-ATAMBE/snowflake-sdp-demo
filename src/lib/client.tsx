@@ -41,3 +41,9 @@ export function useApi<T>(url: string | null, deps: unknown[] = []) {
   useEffect(() => { load(); }, [load]);
   return { data, error, loading, reload: load, setData };
 }
+
+// Versions that exist in the store (a locked snapshot appears after Workflow lock).
+export function useVersions() {
+  const { data } = useApi<{ versions: { id: string; label: string; kind: string; status: string }[] }>("/api/meta");
+  return data?.versions ?? null;
+}

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, CartesianGrid } from "recharts";
 import { Trash2, Save } from "lucide-react";
 import { PageHeader, Card, Loading, ErrorNote, Btn, th, thL, td, tdL, Note, toneColor, varTone } from "@/components/ui";
-import { useApi, api, fmtM, fmtSignedM, fmtNum } from "@/lib/client";
+import { useApi, useVersions, api, fmtM, fmtSignedM, fmtNum } from "@/lib/client";
 import { VERSIONS } from "@/lib/dims";
 
 type Levers = { consumption: number; ai: number; hiring: number; cloudCost: number; marketing: number };
@@ -20,6 +20,7 @@ const LEVERS: { key: keyof Levers; label: string; min: number; max: number; step
 ];
 
 export default function ScenariosPage() {
+  const existing = useVersions();
   const [compareIds, setCompareIds] = useState(["PLAN_FY27", "FC_MAY26", "FC_JUL26", "WF"]);
   const { data: meta, error, reload } = useApi<Meta>(`/api/scenarios?compare=${compareIds.join(",")}`, [compareIds.join(",")]);
   const [levers, setLevers] = useState<Levers>({ consumption: 0, ai: 0, hiring: 1, cloudCost: 0, marketing: 0 });
@@ -96,7 +97,7 @@ export default function ScenariosPage() {
       </div>
       <Card title="Version comparison" right={
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {VERSIONS.filter(v => v.id !== "ACT").map(v => (
+          {(existing ?? VERSIONS).filter(v => v.id !== "ACT").map(v => (
             <label key={v.id} style={{ fontSize: 11, display: "flex", gap: 4, alignItems: "center" }}>
               <input type="checkbox" checked={compareIds.includes(v.id)} onChange={e => setCompareIds(ids => e.target.checked ? [...ids, v.id].slice(-4) : ids.filter(i => i !== v.id))} />{v.label}
             </label>

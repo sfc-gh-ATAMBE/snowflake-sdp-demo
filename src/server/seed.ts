@@ -462,7 +462,7 @@ function seedWorkflow(db: DatabaseSync) {
     ACT: ["Actuals", "2026-08-06T18:00:00Z"], PLAN_FY26: ["Approved", "2025-02-20T17:00:00Z"], PLAN_FY27: ["Approved", "2026-02-19T17:00:00Z"],
     FC_MAY26: ["Locked", "2026-05-14T22:00:00Z"], FC_JUN26: ["Locked", "2026-06-12T22:00:00Z"], FC_JUL26: ["Locked", "2026-07-15T22:00:00Z"], WF: ["Draft", "2026-08-07T15:30:00Z"],
   };
-  VERSIONS.forEach((v, i) => insV.run(v.id, v.label, v.kind, v.fy, v.lastActual ?? null, st[v.id][0], st[v.id][1], i));
+  VERSIONS.forEach((v, i) => { if (st[v.id]) insV.run(v.id, v.label, v.kind, v.fy, v.lastActual ?? null, st[v.id][0], st[v.id][1], v.id === "WF" ? 7 : i); });
   const insS = db.prepare("INSERT INTO submission VALUES (?,?,?,?,?)");
   const sub: Record<string, string> = { CLD: "Submitted", SUP: "Approved", PSV: "Submitted", FSL: "Draft", SEN: "Submitted", CSM: "Approved", MKT: "Draft", PAR: "Submitted", ENG: "Submitted", AIE: "Draft", EIN: "Approved", PRD: "Submitted", FIN: "Approved", LGL: "Draft", PPL: "Submitted", ITS: "Approved" };
   for (const d of DEPARTMENTS) insS.run("WF", d.id, sub[d.id], "2026-08-07T15:00:00Z", null);
