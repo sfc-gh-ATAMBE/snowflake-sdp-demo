@@ -27,7 +27,7 @@ export default function WorkflowPage() {
   return (
     <>
       <PageHeader title="Workflow & Versions" subtitle="Monthly forecast cycle: departments submit, FP&A approves, the forecast is locked and stored as a version for BvA and reporting" badge={locked ? "Aug Forecast locked" : "Aug cycle open"} />
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 10 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 10 }}>
         {[["Actuals loaded", "Jul preliminary close from Workday", true], ["Working forecast open", "Seeded from Jul Forecast + Jul actuals", true], ["Departments submit", `${data.submissions.filter(s => s.status !== "Draft" && s.status !== "Returned").length} of ${data.submissions.length} submitted`, data.submissions.every(s => s.status === "Submitted" || s.status === "Approved")], ["FP&A approves", `${approved} of ${data.submissions.length} approved`, approved === data.submissions.length], ["Lock forecast", locked ? "Aug Forecast stored" : "Snapshot to versions", locked]].map(([t, s, done], i) => (
           <div key={i} className="kpi-card" style={{ flexDirection: "column", alignItems: "flex-start", gap: 4, padding: 12, borderTop: `3px solid ${done ? "var(--color-favorable)" : "var(--bg-card-border)"}` }}>
             <span style={{ fontSize: 10, color: "var(--text-muted)", fontWeight: 600 }}>STEP {i + 1}</span>
@@ -37,7 +37,7 @@ export default function WorkflowPage() {
         ))}
       </div>
       {msg && <div style={{ fontSize: 13, padding: "8px 12px", borderRadius: 8, background: "var(--bg-hover)" }}>{msg}</div>}
-      <div style={{ display: "grid", gridTemplateColumns: "3fr 2fr", gap: 14, alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 3fr) minmax(0, 2fr)", gap: 14, alignItems: "start" }}>
         <Card title="Department submissions - Working Forecast" right={
           locked ? <Btn onClick={() => act({ action: "reopen" }, "Working forecast reopened for the next cycle")}><Unlock size={12} /> Reopen next cycle</Btn>
             : <Btn primary onClick={() => act({ action: "lock", force: approved < data.submissions.length && confirm(`${data.submissions.length - approved} department(s) are not approved. Lock anyway?`) }, "Aug Forecast locked and stored as a version")}><Lock size={12} /> Lock Aug Forecast</Btn>

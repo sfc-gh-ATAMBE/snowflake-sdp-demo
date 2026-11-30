@@ -17,7 +17,7 @@ export default function DimensionsPage() {
   return (
     <>
       <PageHeader title="Dimensions & Data" subtitle="Planning dimensions, versions and the local data store" badge="Admin" right={<Btn onClick={reset} disabled={busy}><RotateCcw size={12} /> Reset demo data</Btn>} />
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, alignItems: "start" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 14, alignItems: "start" }}>
         <Card title={`Cost center hierarchy (${COST_CENTERS.length} cost centers)`}>
           <div className="custom-scroll" style={{ maxHeight: 520, overflow: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>

@@ -28,6 +28,7 @@ export default function HeadcountPage() {
   const [editVal, setEditVal] = useState("");
   const [reqDept, setReqDept] = useState("");
   const [busy, setBusy] = useState(false);
+  const [allProps, setAllProps] = useState(false);
   if (error) return <ErrorNote error={error} />;
   if (!data) return <Loading />;
 
@@ -43,25 +44,27 @@ export default function HeadcountPage() {
   };
   const tot = data.depts.reduce((a, d) => ({ now: a.now + d.now, yearAgo: a.yearAgo + d.yearAgo, open: a.open + d.open, fyEnd: a.fyEnd + d.fyEnd, cur: a.cur + d.currentCost, model: a.model + d.modelCost }), { now: 0, yearAgo: 0, open: 0, fyEnd: 0, cur: 0, model: 0 });
   const pending = tot.model - tot.cur;
-  const proposed = data.assumptions.filter(a => a.status === "proposed");
-  const others = data.assumptions.filter(a => a.status !== "proposed" && a.key !== "merit");
+  // Largest headcount-cost impact first: start lags, then attrition gap x department size.
+  const impactOf = (a: Studio["assumptions"][number]) => a.key === "start_lag" ? Infinity : Math.abs(a.proposed - a.value) * (data.depts.find(d => d.dept === a.dept)?.now ?? 0);
+  const proposed = data.assumptions.filter(a => a.status === "proposed").sort((x, y) => impactOf(y) - impactOf(x));
+  const others = data.assumptions.filter(a => a.status !== "proposed" && a.key !== "merit" && !(a.key === "start_lag" && a.value === 0));
   const reqs = data.reqs.filter(r => !reqDept || deptOf(r.cc) === reqDept);
 
   return (
     <>
       <PageHeader title="Headcount Studio" subtitle="Roster from Workday (synthetic, no names) + open reqs. The system proposes assumptions; you approve, edit or reject them." badge="Working Forecast" />
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 14 }}>
         <Kpi label={`Headcount (${monthLabel(data.closeMonth)})`} value={fmtNum(tot.now)} sub={`${fmtPct(tot.now / tot.yearAgo - 1)} year over year`} />
         <Kpi label="Open reqs (Aug-Jan)" value={fmtNum(tot.open)} sub={`${data.reqs.filter(r => r.slipped).length} slipped from earlier start dates`} tone={data.reqs.some(r => r.slipped) ? "bad" : "neutral"} />
         <Kpi label="FY-end headcount (model)" value={fmtNum(tot.fyEnd)} sub="Roster less attrition, plus open reqs" />
-        <Kpi label="Aug-Jan headcount cost" value={fmtM(tot.model)} sub={Math.abs(pending) >= 1 ? `${fmtSignedM(pending, 2)} not yet in forecast` : "In sync with working forecast"} tone={Math.abs(pending) >= 1 ? varTone(pending, true) : "neutral"} />
+        <Kpi label="Aug-Jan headcount cost" value={fmtM(tot.model)} sub={Math.abs(pending) >= 1000 ? `${fmtSignedM(pending, 2)} not yet in forecast` : "In sync with working forecast"} tone={Math.abs(pending) >= 1000 ? varTone(pending, true) : "neutral"} />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "3fr 2fr", gap: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 3fr) minmax(0, 2fr)", gap: 14 }}>
         <Card title={<span style={{ display: "flex", alignItems: "center", gap: 6 }}><Sparkles size={15} color="var(--accent)" /> Proposed assumptions ({proposed.length})</span>}>
           {proposed.length === 0 && <div style={{ fontSize: 13, color: "var(--text-muted)" }}>No open proposals in this scope.</div>}
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {proposed.map(a => {
+            {proposed.slice(0, allProps ? undefined : 4).map(a => {
               const k = `${a.dept}|${a.key}`;
               return (
                 <div key={k} style={{ padding: 12, borderRadius: 8, background: "var(--bg-secondary)" }}>
@@ -84,6 +87,7 @@ export default function HeadcountPage() {
               );
             })}
           </div>
+          {proposed.length > 4 && <button className="btn-ghost" style={{ fontSize: 11, padding: "3px 8px", marginTop: 8 }} onClick={() => setAllProps(v => !v)}>{allProps ? "Show fewer" : `Show ${proposed.length - 4} more`}</button>}
           {others.length > 0 && <Note>In effect: {others.map(a => `${a.deptLabel} ${KEY_LABEL[a.key].toLowerCase()} ${fmtA(a.key, a.value)}${a.status === "rejected" ? " (proposal rejected)" : ""}`).slice(0, 8).join("; ")}{others.length > 8 ? "; ..." : ""}</Note>}
         </Card>
         <Card title="Headcount, trailing 12 months">
@@ -118,17 +122,17 @@ export default function HeadcountPage() {
       </Card>
 
       <Card title="Departments" right={
-        <Btn primary disabled={Math.abs(pending) < 1 || busy} onClick={async () => {
+        <Btn primary disabled={Math.abs(pending) < 1000 || busy} onClick={async () => {
           const r = await post({ action: "apply" }) as { cells: number; delta: number; skippedApproved: number } | undefined;
           if (r) setMsg(`Working forecast updated: ${r.cells} headcount cells, ${fmtSignedM(r.delta, 2)}.${r.skippedApproved ? ` ${r.skippedApproved} cost centers in approved departments were skipped.` : ""}`);
-        }}>Apply to Working Forecast {Math.abs(pending) >= 1 ? `(${fmtSignedM(pending, 2)})` : ""}</Btn>
+        }}>Apply to Working Forecast {Math.abs(pending) >= 1000 ? `(${fmtSignedM(pending, 2)})` : ""}</Btn>
       }>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead><tr><th style={thL}>Department</th><th style={th}>HC 12 mo ago</th><th style={th}>HC now</th><th style={th}>Open reqs</th><th style={th}>FY-end HC</th><th style={th}>Aug-Jan cost (forecast)</th><th style={th}>Aug-Jan cost (model)</th><th style={th}>Pending</th></tr></thead>
           <tbody>{data.depts.map(d => (
             <tr key={d.dept} className="table-row-hover"><td style={tdL}>{d.label}</td><td style={td}>{fmtNum(d.yearAgo)}</td><td style={td}>{fmtNum(d.now)}</td><td style={td}>{fmtNum(d.open)}</td><td style={td}>{fmtNum(d.fyEnd)}</td>
               <td style={td}>{fmtM(d.currentCost)}</td><td style={td}>{fmtM(d.modelCost)}</td>
-              <td style={{ ...td, color: toneColor(varTone(d.modelCost - d.currentCost, true)) }}>{Math.abs(d.modelCost - d.currentCost) >= 1 ? fmtSignedM(d.modelCost - d.currentCost, 2) : "-"}</td></tr>
+              <td style={{ ...td, color: toneColor(varTone(d.modelCost - d.currentCost, true)) }}>{Math.abs(d.modelCost - d.currentCost) >= 1000 ? fmtSignedM(d.modelCost - d.currentCost, 2) : "-"}</td></tr>
           ))}</tbody>
         </table>
         <Note>Cost = roster base pay x attrition survival + open reqs (prorated from start day), loaded to match benefits, SBC and commissions in the forecast. Departments approved in Workflow are not changed.</Note>

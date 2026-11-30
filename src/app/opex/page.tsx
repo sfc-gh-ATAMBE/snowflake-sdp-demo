@@ -124,7 +124,7 @@ export default function OpexPage() {
                 return (
                   <Fragment key={cc}>
                     <tr style={{ background: "var(--bg-secondary)", cursor: "pointer" }} onClick={() => setOpen(s => { const n = new Set(s); n.has(cc) ? n.delete(cc) : n.add(cc); return n; })}>
-                      <td style={{ ...tdL, fontWeight: 600 }}><span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>{isOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}{rs[0].ccLabel}</span></td>
+                      <td style={{ ...tdL, fontWeight: 600, position: "sticky", left: 0, zIndex: 1, background: "var(--bg-secondary)" }}><span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>{isOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}{rs[0].ccLabel}</span></td>
                       <td style={tdL} />
                       {sums.map((v, i) => <td key={i} style={{ ...td, fontWeight: 600 }}>{Math.round(v / 1e3).toLocaleString()}</td>)}
                       <td style={{ ...td, fontWeight: 700 }}>{Math.round(fyT / 1e3).toLocaleString()}</td>
@@ -135,7 +135,7 @@ export default function OpexPage() {
                       const f = fy(r);
                       return (
                         <tr key={r.cat} className="table-row-hover">
-                          <td style={{ ...tdL, paddingLeft: 28 }}>{r.catLabel}</td>
+                          <td style={{ ...tdL, paddingLeft: 28, position: "sticky", left: 0, zIndex: 1, background: "var(--bg-card)" }}>{r.catLabel}</td>
                           <td style={tdL}>
                             {r.hc ? <Link href="/headcount" style={{ fontSize: 11 }}><Badge tone="info">Headcount Studio</Badge></Link> : (
                               <select value={r.method} onChange={e => changeMethod(r, e.target.value)} style={{ fontSize: 11, border: "1px solid var(--bg-card-border)", borderRadius: 4, padding: "2px 4px" }}>

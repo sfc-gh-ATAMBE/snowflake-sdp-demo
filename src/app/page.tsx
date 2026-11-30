@@ -23,13 +23,13 @@ export default function ExecutivePage() {
   return (
     <>
       <PageHeader title="Executive Dashboard" subtitle={`FY27 Working Forecast (Aug cycle) - ${monthLabel(CLOSE_MONTH)} close in progress`} badge="FY27" />
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 14 }}>
         <Kpi label="FY27 product revenue (WF)" value={fmtB(k.fy27ProductRev)} sub={`${fmtPct(k.fy27ProductRev / k.fy27Plan - 1)} vs plan, ${fmtSignedM(k.fy27ProductRev - k.fy27Jul, 0)} vs Jul Fcst`} tone="good" />
         <Kpi label="YTD product revenue (actual)" value={fmtB(k.ytdProductRev)} sub={`${fmtPct(k.ytdGrowth)} year over year`} tone="good" />
         <Kpi label="FY27 GAAP operating margin" value={`${(k.opMarginWf * 100).toFixed(1)}%`} sub={`${((k.opMarginWf - k.opMarginPlan) * 100 >= 0 ? "+" : "")}${((k.opMarginWf - k.opMarginPlan) * 100).toFixed(1)} pts vs plan; GM ${(k.grossMarginWf * 100).toFixed(1)}%`} tone={k.opMarginWf >= k.opMarginPlan ? "good" : "bad"} />
         <Kpi label="Headcount" value={fmtNum(k.hcNow)} sub={`FY-end forecast ${fmtNum(k.hcEnd)} (${fmtNum(k.openReqs)} open reqs)`} />
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)", gap: 14 }}>
         <Card title="Product revenue by quarter ($M)">
           <ResponsiveContainer width="100%" height={280}>
             <ComposedChart data={data.quarters.map(q => ({ ...q, actual: toM(q.actual), forecast: toM(q.forecast), plan: toM(q.plan) }))}>
@@ -58,7 +58,7 @@ export default function ExecutivePage() {
           </ResponsiveContainer>
         </Card>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)", gap: 14 }}>
         <Card title={`Largest ${monthLabel(CLOSE_MONTH)} opex variances vs Jul Forecast`} right={<Link href="/bva" style={{ fontSize: 12, color: "var(--accent)" }}>Open Budget vs Actual</Link>}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead><tr><th style={thL}>Cost center</th><th style={thL}>Category</th><th style={th}>Actual</th><th style={th}>Forecast</th><th style={th}>Variance</th></tr></thead>
@@ -74,7 +74,7 @@ export default function ExecutivePage() {
             {(["Approved", "Submitted", "Draft", "Returned"] as const).map(s => (
               <div key={s} style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <Badge tone={s === "Approved" ? "good" : s === "Submitted" ? "info" : s === "Returned" ? "bad" : "neutral"}>{s}</Badge>
-                <span className="tnum" style={{ fontWeight: 600 }}>{data.submissions[s] ?? 0} departments</span>
+                <span className="tnum" style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{data.submissions[s] ?? 0} departments</span>
               </div>
             ))}
             <Note>Jul Forecast is locked. The working forecast is open for department submissions before the Aug lock.</Note>

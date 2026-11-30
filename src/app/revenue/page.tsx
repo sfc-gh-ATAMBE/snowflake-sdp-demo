@@ -45,10 +45,10 @@ export default function RevenuePage() {
         <Select label="Segment" value={seg} onChange={setSeg} options={[{ value: "", label: "All segments" }, ...SEGMENTS.map(s => ({ value: s.id, label: s.label }))]} />
         <Select label="Entity" value={ent} onChange={setEnt} options={[{ value: "", label: "All entities" }, ...ENTITIES.map(e => ({ value: e.id, label: e.label }))]} />
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 14 }}>
         <Kpi label="FY27 product revenue (WF)" value={fmtB(fyWf)} sub={`${fmtPct(fyWf / fyPrior - 1)} vs FY26`} tone="good" />
         <Kpi label="vs FY27 Plan" value={fmtSignedM(fyWf - fyPlan, 0)} sub={`${fmtPct(fyWf / fyPlan - 1)}; vs Jul Fcst ${fmtSignedM(fyWf - fyJul, 0)}`} tone={varTone(fyWf - fyPlan, false)} />
-        <Kpi label={`${monthLabel(data.closeMonth)} actual vs Jul Fcst`} value={fmtSignedM(julVar)} sub={`${fmtPct(julVar / sum("julForecast"))} - volume driven`} tone={varTone(julVar, false)} />
+        <Kpi label={`${monthLabel(data.closeMonth)} actual vs Jul Fcst`} value={fmtSignedM(julVar)} sub={`${fmtPct(julVar / sum("julForecast"))}: volume ${fmtSignedM(sum("julVolumeEffect"))}, price ${fmtSignedM(sum("julPriceEffect"))}`} tone={varTone(julVar, false)} />
         <Kpi label="AI Services share of FY27" value={`${(aiShare * 100).toFixed(1)}%`} sub={`${fmtM(d.find(x => x.product === "AIS")?.fyWf ?? 0, 0)} forecast`} />
       </div>
       <Card title="Monthly product revenue ($M)">
@@ -70,15 +70,15 @@ export default function RevenuePage() {
       <Card title="Consumption drivers by product" right={data.filtered ? <span style={{ fontSize: 11, color: "var(--warning)" }}>Clear filters to edit drivers</span> : undefined}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead><tr>
-            <th style={thL}>Product</th><th style={th}>{monthLabel(data.closeMonth)} actual</th><th style={th}>vs Jul Fcst</th><th style={th}>Volume effect</th><th style={th}>Price effect</th>
-            <th style={th}>Trailing 3-mo growth</th><th style={th}>Baseline model</th><th style={th}>Forecast growth / mo</th><th style={th}>Price change</th><th style={th}>FY27 WF</th>
+            <th style={thL}>Product</th><th style={th}>{monthLabel(data.closeMonth)} actual</th><th style={th}>vs Jul Fcst</th><th style={th}>Volume / price</th>
+            <th style={th}>Trailing 3 mo</th><th style={th}>Baseline</th><th style={th}>Growth / mo</th><th style={th}>Price chg</th><th style={th}>FY27 WF</th>
           </tr></thead>
           <tbody>{d.map(x => (
             <tr key={x.product} className="table-row-hover">
               <td style={tdL}><b>{x.label}</b><div style={{ fontSize: 10, color: "var(--text-muted)" }}>{fmtNum(x.julUnits / 1e6, 1)}M {x.unit} @ ${x.julPrice.toFixed(2)}</div></td>
               <td style={td}>{fmtM(x.julActual)}</td>
               <td style={{ ...td, color: toneColor(varTone(x.julActual - x.julForecast, false)) }}>{fmtSignedM(x.julActual - x.julForecast, 2)}</td>
-              <td style={td}>{fmtSignedM(x.julVolumeEffect, 2)}</td><td style={td}>{fmtSignedM(x.julPriceEffect, 2)}</td>
+              <td style={td}>{fmtSignedM(x.julVolumeEffect, 1)} / {fmtSignedM(x.julPriceEffect, 1)}</td>
               <td style={td}>{fmtPct(x.trailingGrowth, 2)}</td>
               <td style={td}><button className="btn-ghost" disabled={data.filtered} style={{ fontSize: 11, padding: "2px 6px" }} title="Use the statistical baseline" onClick={() => setGrowth(g => ({ ...g, [x.product]: (x.baselineGrowth * 100).toFixed(2) }))}>{fmtPct(x.baselineGrowth, 2)}</button></td>
               <td style={td}><input disabled={data.filtered} value={growth[x.product] ?? ""} onChange={e => setGrowth(g => ({ ...g, [x.product]: e.target.value }))} style={{ width: 60, textAlign: "right", fontSize: 12 }} />%</td>

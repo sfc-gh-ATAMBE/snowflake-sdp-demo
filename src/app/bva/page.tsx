@@ -114,16 +114,16 @@ export default function BvaPage() {
       <Segmented value={tab} onChange={setTab} options={[{ value: "variance", label: "Variance" }, { value: "je", label: `Journal entries${sel ? `: ${sel.label}` : ""}` }, { value: "pack", label: "Review pack" }]} />
 
       {tab === "variance" && (!data ? <Loading /> : (
-        <div style={{ display: "grid", gridTemplateColumns: sel ? "3fr 2fr" : "1fr", gap: 14, alignItems: "start" }}>
+        <div style={{ display: "grid", gridTemplateColumns: sel ? "minmax(0, 3fr) minmax(0, 2fr)" : "minmax(0, 1fr)", gap: 14, alignItems: "start" }}>
           <Card pad={false}>
             <div className="custom-scroll" style={{ overflow: "auto", maxHeight: "calc(100vh - 340px)" }}>
               <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                <thead><tr><th style={{ ...thL, minWidth: 280 }}>Operating expenses ($M)</th><th style={th}>{data.aLabel}</th><th style={th}>{data.bLabel}</th><th style={th}>Variance</th><th style={th}>%</th>{showPy && <th style={th}>Prior year</th>}<th style={thL}>Commentary</th><th style={th} /></tr></thead>
+                <thead><tr><th style={{ ...thL, minWidth: 240, left: 0, zIndex: 2 }}>Operating expenses ($M)</th><th style={th}>{data.aLabel}</th><th style={th}>{data.bLabel}</th><th style={th}>Variance</th><th style={th}>%</th>{showPy && <th style={th}>Prior year</th>}<th style={thL}>Commentary</th><th style={th} /></tr></thead>
                 <tbody>
-                  <tr style={{ fontWeight: 700, background: "var(--bg-secondary)" }}><td style={tdL}>Total</td><td style={td}>{fmtM(data.total.a)}</td><td style={td}>{fmtM(data.total.b)}</td><td style={{ ...td, color: toneColor(varTone(data.total.a - data.total.b, true)) }}>{fmtSignedM(data.total.a - data.total.b)}</td><td style={td}>{pct(data.total)}</td>{showPy && <td style={td}>{fmtM(data.total.py)}</td>}<td style={tdL} /><td style={td} /></tr>
+                  <tr style={{ fontWeight: 700, background: "var(--bg-secondary)" }}><td style={{ ...tdL, position: "sticky", left: 0, background: "var(--bg-secondary)" }}>Total</td><td style={td}>{fmtM(data.total.a)}</td><td style={td}>{fmtM(data.total.b)}</td><td style={{ ...td, color: toneColor(varTone(data.total.a - data.total.b, true)) }}>{fmtSignedM(data.total.a - data.total.b)}</td><td style={td}>{pct(data.total)}</td>{showPy && <td style={td}>{fmtM(data.total.py)}</td>}<td style={tdL} /><td style={td} /></tr>
                   {flat.map(n => (
                     <tr key={n.key} className="table-row-hover" style={{ background: sel?.key === n.key ? "var(--bg-hover)" : undefined }}>
-                      <td style={{ ...tdL, paddingLeft: 10 + n.depth * 18 }}>
+                      <td style={{ ...tdL, paddingLeft: 10 + n.depth * 18, position: "sticky", left: 0, zIndex: 1, background: sel?.key === n.key ? "var(--bg-hover)" : "var(--bg-card)" }}>
                         <span style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: n.children.length ? "pointer" : "default", fontWeight: n.depth === 0 ? 600 : 400 }}
                           onClick={() => n.children.length && setOpen(s => { const x = new Set(s); x.has(n.key) ? x.delete(n.key) : x.add(n.key); return x; })}>
                           {n.children.length ? (open.has(n.key) ? <ChevronDown size={13} /> : <ChevronRight size={13} />) : <span style={{ width: 13 }} />}{n.label}
@@ -139,8 +139,8 @@ export default function BvaPage() {
                 </tbody>
               </table>
               <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 8 }}>
-                <thead><tr><th style={{ ...thL, minWidth: 280 }}>Product revenue ($M)</th><th style={th}>{data.aLabel}</th><th style={th}>{data.bLabel}</th><th style={th}>Variance</th><th style={th}>%</th><th style={th} colSpan={showPy ? 3 : 2} /></tr></thead>
-                <tbody>{data.revenue.map(r => <tr key={r.product}><td style={tdL}>{r.label}</td><td style={td}>{fmtM(r.a)}</td><td style={td}>{fmtM(r.b)}</td><td style={{ ...td, fontWeight: 600, color: toneColor(varTone(r.a - r.b, false)) }}>{fmtSignedM(r.a - r.b)}</td><td style={{ ...td, color: "var(--text-muted)" }}>{pct(r)}</td><td colSpan={showPy ? 3 : 2} /></tr>)}</tbody>
+                <thead><tr><th style={{ ...thL, minWidth: 240, left: 0, zIndex: 2 }}>Product revenue ($M)</th><th style={th}>{data.aLabel}</th><th style={th}>{data.bLabel}</th><th style={th}>Variance</th><th style={th}>%</th><th style={th} colSpan={showPy ? 3 : 2} /></tr></thead>
+                <tbody>{data.revenue.map(r => <tr key={r.product}><td style={{ ...tdL, position: "sticky", left: 0, background: "var(--bg-card)" }}>{r.label}</td><td style={td}>{fmtM(r.a)}</td><td style={td}>{fmtM(r.b)}</td><td style={{ ...td, fontWeight: 600, color: toneColor(varTone(r.a - r.b, false)) }}>{fmtSignedM(r.a - r.b)}</td><td style={{ ...td, color: "var(--text-muted)" }}>{pct(r)}</td><td colSpan={showPy ? 3 : 2} /></tr>)}</tbody>
               </table>
             </div>
           </Card>

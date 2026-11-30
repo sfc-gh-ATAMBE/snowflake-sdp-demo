@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { all, one } from "@/server/db";
+import { all } from "@/server/db";
+import { studio } from "@/server/headcount";
 import { pnlByMonth, sumLines, FN_OF_CC } from "@/server/queries";
 import { fyMonths, CLOSE_MONTH, label, FUNCTIONS } from "@/lib/dims";
 
@@ -26,9 +27,9 @@ export async function GET() {
   w27.forEach((v, i) => quarters.push({ quarter: `Q${i + 1} FY27`, actual: i < 2 ? a27[i] : null, forecast: i >= 2 ? v : null, plan: p27[i] }));
 
   // Headcount now and at FY end (open reqs less trend attrition).
-  const hcNow = one<{ n: number }>("SELECT COUNT(*) n FROM employee WHERE hire_month <= ? AND (term_month IS NULL OR term_month > ?)", CLOSE_MONTH, CLOSE_MONTH)!.n;
-  const tbh = one<{ n: number }>("SELECT COUNT(*) n FROM tbh WHERE status != 'cancelled'")!.n;
-  const hcEnd = Math.round(hcNow * Math.pow(1 - 0.085 / 12, 6) + tbh);
+  // Same headcount model as Headcount Studio.
+  const hc = studio({ kind: "all" }).depts;
+  const hcNow = hc.reduce((s, d) => s + d.now, 0), tbh = hc.reduce((s, d) => s + d.open, 0), hcEnd = hc.reduce((s, d) => s + d.fyEnd, 0);
 
   // Biggest July variances, actual vs Jul forecast.
   const vars = all<{ cc: string; cat: string; a: number; f: number }>(`

@@ -109,6 +109,9 @@ const PRICE: Record<string, Record<string, number>> = {
 
 type RevRow = [string, string, string, string, string, number, number, number]; // ver, month, prod, seg, ent, units, price, rev
 
+// July actual price realization vs forecast: larger Compute commitments at deeper discounts; AI list price holds.
+const JULY_PRICE_REALIZATION: Record<string, number> = { CMP: 0.992, AIS: 1.012, STO: 1, DTX: 1 };
+
 function splitRevenue(ver: string, month: string, totalM: number, prodOverride?: Record<string, number>): RevRow[] {
   const ps = productShares(month);
   const rows: RevRow[] = [];
@@ -116,7 +119,7 @@ function splitRevenue(ver: string, month: string, totalM: number, prodOverride?:
     const pTot = prodOverride?.[p.id] ?? totalM * ps[p.id];
     for (const s of SEGMENTS) for (const e of ENTITIES) {
       const rev = pTot * s.share * e.revShare * 1e6;
-      const price = PRICE[p.id][s.id] * (e.id === "US01" ? 1 : 1.04);
+      const price = PRICE[p.id][s.id] * (e.id === "US01" ? 1 : 1.04) * (ver === "ACT" && month === "2026-07" ? JULY_PRICE_REALIZATION[p.id] : 1);
       rows.push([ver, month, p.id, s.id, e.id, rev / price, price, rev]);
     }
   }
@@ -305,6 +308,8 @@ export function seed(db: DatabaseSync) {
   buildForecast("FC_JUN26", "2026-05");
   buildForecast("FC_JUL26", "2026-06");
 
+  // Jul Forecast expected the Summit final invoice in July; it has not arrived (timing).
+  put("FC_JUL26", "2026-07", "2410", "EVT", get("FC_JUL26", "2026-07", "2410", "EVT") + 7.5e6);
   // ACT July = Jul forecast x small noise + shocks.
   for (const cc of COST_CENTERS) for (const cat of CATEGORIES) {
     const v = get("FC_JUL26", "2026-07", cc.id, cat.id); if (!v) continue;
@@ -377,7 +382,7 @@ const LEVEL_BASE: Record<string, number> = { IC1: 110e3, IC2: 135e3, IC3: 165e3,
 const LEVEL_DIST: [string, number][] = [["IC1", .06], ["IC2", .16], ["IC3", .26], ["IC4", .22], ["IC5", .12], ["IC6", .04], ["M1", .07], ["M2", .04], ["M3", .02], ["M4", .01]];
 const LOC: Record<string, number> = { US01: 1, UK01: 0.78, NL01: 0.74, AU01: 0.8, JP01: 0.7 };
 const HC_FN_SHARE: Record<FunctionId, number> = { COR: 0.13, SM: 0.40, RD: 0.35, GA: 0.12 };
-const ATTR_BY_DEPT: Record<string, number> = { FSL: 0.112, SEN: 0.085, CSM: 0.10, SUP: 0.105, MKT: 0.09, ENG: 0.07, AIE: 0.06 };
+const ATTR_BY_DEPT: Record<string, number> = { FSL: 0.135, SEN: 0.085, CSM: 0.10, SUP: 0.105, MKT: 0.09, ENG: 0.07, AIE: 0.06 };
 
 function pickLevel() { let r = R(); for (const [l, p] of LEVEL_DIST) { if ((r -= p) <= 0) return l; } return "IC3"; }
 const ccHcWeights = COST_CENTERS.map(cc => {
@@ -446,7 +451,7 @@ function seedHeadcount(db: DatabaseSync) {
     const planned = 0.09;
     insA.run(d.id, "attrition", planned, Math.round(ttm * 1000) / 1000,
       `Trailing-12-month attrition ${(ttm * 100).toFixed(1)}% (${leavers} leavers on avg HC ${Math.round(avg)}) vs ${(planned * 100).toFixed(1)}% in the current forecast.`,
-      Math.abs(ttm - planned) > 0.008 ? "proposed" : "approved");
+      Math.abs(ttm - planned) >= 0.02 ? "proposed" : "approved");
     const slipped = d.id === "FSL";
     insA.run(d.id, "start_lag", 0, slipped ? 1 : 0,
       slipped ? "23 Field Sales reqs started 1-2 months later than planned this quarter; propose a 1-month lag on open reqs." : "Recent reqs started on plan; no lag proposed.",

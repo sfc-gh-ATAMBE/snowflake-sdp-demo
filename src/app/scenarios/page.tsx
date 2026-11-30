@@ -39,7 +39,7 @@ export default function ScenariosPage() {
   return (
     <>
       <PageHeader title="Scenarios" subtitle="What-if levers on top of the Working Forecast, plus side-by-side version comparison" badge="FY27" />
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 2fr)", gap: 14 }}>
         <Card title="Levers">
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {LEVERS.map(l => (
@@ -49,8 +49,8 @@ export default function ScenariosPage() {
                 <div style={{ fontSize: 10, color: "var(--text-muted)" }}>{l.help}</div>
               </div>
             ))}
-            <div style={{ display: "flex", gap: 6 }}>
-              <input value={name} onChange={e => setName(e.target.value)} placeholder="Scenario name" style={{ flex: 1, fontSize: 12, padding: 6, borderRadius: 6, border: "1px solid var(--bg-card-border)" }} />
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              <input value={name} onChange={e => setName(e.target.value)} placeholder="Scenario name" style={{ flex: 1, minWidth: 120, fontSize: 12, padding: 6, borderRadius: 6, border: "1px solid var(--bg-card-border)" }} />
               <Btn primary disabled={!name.trim()} onClick={async () => { try { await api("/api/scenarios", { action: "save", name, levers }); setName(""); setMsg("Scenario saved"); reload(); } catch (e) { setMsg((e as Error).message); } }}><Save size={12} /> Save</Btn>
               <Btn onClick={() => setLevers(meta.defaults)}>Reset</Btn>
             </div>

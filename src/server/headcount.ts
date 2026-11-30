@@ -136,7 +136,7 @@ export function updateReq(id: string, patch: { start_month?: string; status?: st
 export function impact(scope: Scope) {
   const ccs = ccsInScope(scope);
   const { out } = modelCost(ccs); const cur = currentHcCost(ccs);
-  return ccs.map(cc => ({ cc, current: cur.get(cc)!.reduce((a, b) => a + b, 0), model: out.get(cc)!.reduce((a, b) => a + b, 0) })).filter(r => Math.abs(r.model - r.current) > 1);
+  return ccs.map(cc => ({ cc, current: cur.get(cc)!.reduce((a, b) => a + b, 0), model: out.get(cc)!.reduce((a, b) => a + b, 0) })).filter(r => Math.abs(r.model - r.current) >= 1000);
 }
 
 export function applyToForecast(scope: Scope) {
